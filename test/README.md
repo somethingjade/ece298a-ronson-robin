@@ -1,47 +1,30 @@
-# Sample testbench for a Tiny Tapeout project
+# Testbench setup and usage
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+This directory contains cocotb tests for `tt_um_spongent88_top`. The tests exercise the SPI interface and SPONGENT-88 behavior in simulation. Their scenarios and expected results can also guide testing with a demo board; the cocotb test itself requires a simulation environment.
 
-## Setting up
+## Simulation setup
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
+The tests require the [existing Python implementation](https://github.com/joostrijneveld/readable-crypto), which we have manually copied into the file named SPONGENT.py. All credits go to the original author.
+The simulation workflow needs Python 3, GNU Make, a simulator supported by the cocotb setup, and the packages listed in [`requirements.txt`](requirements.txt). Install the Python packages using the environment and package manager appropriate for your platform. For example, from this directory:
 
-## How to run
+```sh
+python -m pip install -r requirements.txt
+```
 
-To run the RTL simulation:
+The provided Makefile supplies the standard cocotb entry point. From this directory, run:
 
 ```sh
 make -B
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+The testbench uses SPI mode 1, MSB-first 16-bit frames, and a 10 MHz SPI clock. It exercises reset, status and control commands, state reads, breakpoints, permutation rounds, a known hash vector, and randomized messages checked against the Python SPONGENT model. Test progress and results are reported by the test environment.
 
-Then run:
+The testbench requests a waveform file named `tb.fst`; whether it is generated depends on the configured simulator. If generated, open it with a compatible waveform viewer.
 
-```sh
-make -B GATES=yes
-```
+## Demo-board testing
 
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
+For board-level testing, use a host or test setup that can act as an SPI master. The relevant signals are chip select on `uio_in[0]` (active low), MOSI on `uio_in[1]`, SCK on `uio_in[3]`, and MISO on `uio_out[2]`. Use SPI mode 1, MSB-first 16-bit frames, and an SCK frequency no greater than 10 MHz. MISO output is enabled on `uio_oe[2]` while chip select is active.
 
-```sh
-make -B FST=
-```
+Board-specific power, logic-level, clock, reset, and connection requirements depend on the demo board. Follow that board's documentation. The test scenarios in [`test.py`](test.py) and the [full test plan](../docs/testing/full_test_plan.md) can be adapted to a board-side SPI host.
 
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+See the [Tiny Tapeout testing guide](https://tinytapeout.com/hdl/testing/) for more about the cocotb workflow.
