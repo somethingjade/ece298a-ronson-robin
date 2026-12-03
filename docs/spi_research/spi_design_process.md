@@ -1,3 +1,5 @@
+The following information is just me (designer) talking to myself and learning about how to implement SPI.
+
 # Design Considerations
 
 Wikipedia says I need shift registers to receive and output.
